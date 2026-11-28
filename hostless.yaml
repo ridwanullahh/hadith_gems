@@ -1,0 +1,10 @@
+# BismiLLAH — Hostless infra-as-code for the HadithGems static site (ridwanullahh/hadith_gems).
+# The Nuxt 4 generate of ~3.6k static data files needs real build resources;
+# the 256 MiB default starved/OOM'd the auto-deploys. Builds are free on Hostless.
+build:
+  command: "npm run build"
+  system: auto
+  min_cpu: 0.5
+  max_cpu: 4
+  min_memory: 1024
+  max_memory: 8192
