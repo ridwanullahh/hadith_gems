@@ -47,21 +47,37 @@ const slug = route.params.slug as string
 const bookId = route.params.bookId as string
 const page = ref(1)
 
-const { data: hadithsData, refresh } = await useFetch('/api/hadiths', {
-  query: computed(() => ({
-    bookId,
-    page: page.value,
-    limit: 20,
-  }))
-})
+// BismiLLAH — NON-BLOCKING data load: the old `await useFetch` with a reactive
+// computed query left this page's async setup pending forever (Suspense held
+// the previous route on the live plane — the route changed but the component
+// never swapped). A plain fetch + watch(page) renders instantly and refreshes
+// on pagination, and the book name comes from the static books index.
+const hadithsData = ref<any>(null)
 
-const { data: bookData } = await useFetch('/api/books', { query: { collectionId: '' } })
+async function loadHadiths() {
+  try {
+    hadithsData.value = await $fetch('/api/hadiths', { query: { bookId, page: page.value, limit: 20 } })
+  } catch {
+    hadithsData.value = null
+  }
+}
+
+await loadHadiths()
+
+const booksIndex = ref<Record<string, any[]>>({})
+try {
+  booksIndex.value = await $fetch('/data/books-index.json')
+} catch { /* honest: name falls back to Book N */ }
+
 const bookName = computed(() => {
-  // Try to find book name from hadith data
+  for (const books of Object.values(booksIndex.value)) {
+    const b = (books ?? []).find((x: any) => String(x.id) === String(bookId))
+    if (b) return `${b.book_number}. ${b.name}`
+  }
   return `Book ${bookId}`
 })
 
-watch(page, () => refresh())
+watch(page, () => loadHadiths())
 
 useHead({
   title: computed(() => `${bookName.value} — Hadith Gems`)

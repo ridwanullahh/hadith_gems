@@ -1,5 +1,11 @@
 <template>
-  <div class="container content-width">
+  <!-- BismiLLAH — nested-route outlet: Nuxt registers [slug]/[bookId].vue as a
+       CHILD route of this page (matched.length > 1), and the child only renders
+       through a <NuxtPage> HERE. Without this outlet the child route swapped the
+       URL but the collection view stayed on screen forever (the book hadith list
+       was unreachable). On the child route this page renders ONLY the outlet. -->
+  <NuxtPage v-if="$route.matched.length > 1" />
+  <div v-else class="container content-width">
     <div v-if="collection" class="animate-fade-in">
       <!-- Collection Header -->
       <div class="collection-header card card-glass islamic-pattern-bg">

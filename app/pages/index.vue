@@ -19,6 +19,11 @@
         <DailyHadith :hadith="dailyHadith" @refresh="refreshDaily" @share="shareHadith" />
       </section>
 
+      <!-- Quran Verse of the Day — bundled pool, ALWAYS renders on first paint -->
+      <section class="section animate-fade-in-up">
+        <DailyAyah />
+      </section>
+
       <!-- Quick Stats -->
       <section class="stats-row stagger-children">
         <div class="stat-item card">
@@ -97,7 +102,10 @@ const { data: stats } = await useFetch('/api/stats')
 const dailyHadith = ref<any>(null)
 
 async function fetchDaily() {
-  const { data } = await useFetch('/api/hadiths/random')
+  // BismiLLAH: a UNIQUE key per call — useFetch dedups by key, so a constant
+  // key would return the cached payload and the refresh button would show the
+  // SAME hadith forever (the exact "verse/hadith never changes" bug class).
+  const { data } = await useFetch(`/api/hadiths/random?n=${Date.now()}`, { key: `daily-${Date.now()}` })
   dailyHadith.value = data.value
 }
 

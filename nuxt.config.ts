@@ -23,7 +23,10 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
       ],
     },
-    pageTransition: { name: 'page', mode: 'out-in' },
+    // BismiLLAH: pageTransition DISABLED for the static SPA — with out-in mode
+    // the slug→bookId client-side swap stalled on the live plane (route changed,
+    // component never swapped); instant swaps are correct-by-construction here.
+    pageTransition: false,
   },
 
   css: ['~/assets/css/main.css'],
@@ -56,4 +59,9 @@ export default defineNuxtConfig({
       asyncContext: true,
     },
   },
+
+  // BismiLLAH — static-site deployment (Hostless object-store): the PUBLIC
+  // reading experience is a SPA whose data comes from build-time JSON under
+  // /data/ (see app/plugins/static-api.client.ts + scripts/gen-static-data.mjs).
+  ssr: false,
 })
