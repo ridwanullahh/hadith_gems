@@ -14,14 +14,14 @@
     </section>
 
     <div class="container">
+      <!-- Quran Verse of the Day — Random Qur'an Card sits at the TOP (above the Hadith card, owner order); bundled pool, ALWAYS renders on first paint -->
+      <section class="section animate-fade-in-up">
+        <DailyAyah />
+      </section>
+
       <!-- Daily Hadith -->
       <section class="section animate-fade-in-up">
         <DailyHadith :hadith="dailyHadith" @refresh="refreshDaily" @share="shareHadith" />
-      </section>
-
-      <!-- Quran Verse of the Day — bundled pool, ALWAYS renders on first paint -->
-      <section class="section animate-fade-in-up">
-        <DailyAyah />
       </section>
 
       <!-- Quick Stats -->
